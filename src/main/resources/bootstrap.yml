@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: config-service
+  
+  main:
+    allow-bean-definition-overriding: true  # ADD THIS LINE
+
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/mohan-hrm/preclinical-config-repo
+          default-label: main
+          search-paths: configs,environments/{profile}
+          clone-on-start: true
+          username: ${git.username}
+          password: ${git.password}
+
+server:
+  port: 8888
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, env, refresh
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud: DEBUG
