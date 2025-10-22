@@ -2,30 +2,20 @@ spring:
   application:
     name: config-service
   
-  main:
-    allow-bean-definition-overriding: true  # ADD THIS LINE
-
+  # Vault Configuration - Load secrets first
   cloud:
-    config:
-      server:
-        git:
-          uri: https://github.com/mohan-hrm/preclinical-config-repo
-          default-label: main
-          search-paths: configs,environments/{profile}
-          clone-on-start: true
-          username: ${git.username}
-          password: ${git.password}
-
-server:
-  port: 8888
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health, info, env, refresh
-
-logging:
-  level:
-    root: INFO
-    org.springframework.cloud: DEBUG
+    vault:
+      enabled: true
+      uri: http://localhost:8200
+      token: ${VAULT_TOKEN}
+      connection-timeout: 5000
+      read-timeout: 15000
+      kv:
+        enabled: true
+        backend: kv
+        default-context: config-service
+        profile-separator: '/'
+  
+  # Import Vault secrets into bootstrap context
+  config:
+    import: "vault://"
